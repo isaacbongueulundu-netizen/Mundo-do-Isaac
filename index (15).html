@@ -1,0 +1,1168 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>O Mundo de Isaac</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22O%20Mundo%20de%20Isaac%22%2C%22short_name%22%3A%22Isaac%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22fullscreen%22%2C%22background_color%22%3A%22%230a0e1a%22%2C%22theme_color%22%3A%22%230a0e1a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527%2520viewBox%253D%25270%25200%2520128%2520128%2527%253E%253Crect%2520width%253D%2527128%2527%2520height%253D%2527128%2527%2520fill%253D%2527%25230a0e1a%2527%2F%253E%253Ctext%2520x%253D%252764%2527%2520y%253D%252784%2527%2520font-size%253D%252772%2527%2520text-anchor%253D%2527middle%2527%2520fill%253D%2527%2523f4b942%2527%253EI%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22128x128%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
+#app{position:fixed;inset:0;overflow:hidden}
+#canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#loading{position:absolute;inset:0;background:linear-gradient(135deg,#0a0e1a,#1a1f3a,#0a0e1a);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;transition:opacity .8s}
+#loading.hide{opacity:0;pointer-events:none}
+.logo{font-size:clamp(28px,7vw,64px);font-weight:900;letter-spacing:.05em;background:linear-gradient(135deg,#f4b942,#e85d04,#f4b942);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-align:center;line-height:1.1;margin-bottom:8px}
+.logo-sub{font-size:clamp(10px,2vw,14px);letter-spacing:.4em;color:#8b92a8;text-transform:uppercase;margin-bottom:40px}
+.bar{width:min(280px,70vw);height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#f4b942,#e85d04);transition:width .3s;border-radius:2px}
+.load-text{margin-top:16px;font-size:12px;color:#8b92a8;letter-spacing:.1em}
+#menu{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;background:radial-gradient(ellipse at center,rgba(10,14,26,.85),rgba(0,0,0,.98));backdrop-filter:blur(20px)}
+#menu.show{display:flex}
+.menu-title{font-size:clamp(24px,6vw,48px);font-weight:900;letter-spacing:.05em;background:linear-gradient(135deg,#f4b942,#e85d04);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.menu-sub{font-size:12px;letter-spacing:.3em;color:#8b92a8;margin-bottom:40px;text-transform:uppercase}
+.btn{padding:16px 48px;margin:8px;border:none;border-radius:12px;font-size:16px;font-weight:700;letter-spacing:.05em;cursor:pointer;transition:all .25s;background:linear-gradient(135deg,#f4b942,#e85d04);color:#0a0e1a;box-shadow:0 8px 24px rgba(244,185,66,.3);min-width:220px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(244,185,66,.5)}
+.btn:active{transform:translateY(0)}
+.btn.secondary{background:rgba(255,255,255,.08);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.15)}
+.btn.secondary:hover{background:rgba(255,255,255,.15);box-shadow:none}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:20;display:none}
+#hud.show{display:block}
+.hud-top{position:absolute;top:0;left:0;right:0;padding:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding-top:calc(12px + env(safe-area-inset-top))}
+.hud-panel{background:rgba(10,14,26,.7);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;pointer-events:auto}
+.stat-row{display:flex;gap:8px;align-items:center;font-size:12px;margin:2px 0}
+.stat-label{color:#8b92a8;min-width:48px;font-weight:600}
+.stat-bar{flex:1;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;min-width:80px}
+.stat-fill{height:100%;border-radius:3px;transition:width .3s}
+.stat-fill.health{background:linear-gradient(90deg,#e85d04,#f4b942)}
+.stat-fill.hunger{background:linear-gradient(90deg,#f4b942,#e85d04)}
+.stat-fill.sleep{background:linear-gradient(90deg,#5d8ae8,#8b9fff)}
+.stat-fill.social{background:linear-gradient(90deg,#e85db8,#ff8bd8)}
+.money{font-size:14px;font-weight:700;color:#f4b942;font-variant-numeric:tabular-nums}
+.time{font-size:11px;color:#8b92a8;font-variant-numeric:tabular-nums}
+.hud-bottom{position:absolute;bottom:0;left:0;right:0;padding:12px;display:flex;justify-content:center;gap:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom));pointer-events:auto}
+.hud-btn{width:52px;height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(10,14,26,.75);backdrop-filter:blur(12px);color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;pointer-events:auto}
+.hud-btn:hover,.hud-btn.active{background:rgba(244,185,66,.25);border-color:#f4b942;transform:scale(1.05)}
+.hud-btn:active{transform:scale(.95)}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal.show{display:flex}
+.modal-content{background:linear-gradient(135deg,#131826,#0a0e1a);border:1px solid rgba(255,255,255,.12);border-radius:20px;width:100%;max-width:520px;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.modal-header{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-size:16px;font-weight:700;letter-spacing:.05em}
+.modal-close{width:32px;height:32px;border:none;background:rgba(255,255,255,.08);color:#fff;border-radius:8px;cursor:pointer;font-size:18px;line-height:1}
+.modal-body{padding:16px 20px;overflow-y:auto;flex:1;font-size:13px;line-height:1.6}
+.modal-body::-webkit-scrollbar{width:6px}
+.modal-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:8px;gap:8px}
+.item-name{font-weight:600;flex:1}
+.item-desc{color:#8b92a8;font-size:11px}
+.item-btn{padding:6px 14px;border:none;border-radius:8px;background:linear-gradient(135deg,#f4b942,#e85d04);color:#0a0e1a;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.item-btn:disabled{opacity:.4;cursor:not-allowed}
+.notification{position:absolute;top:80px;left:50%;transform:translateX(-50%);background:rgba(10,14,26,.95);border:1px solid rgba(244,185,66,.4);border-radius:12px;padding:12px 20px;font-size:13px;font-weight:600;z-index:70;pointer-events:none;opacity:0;transition:opacity .3s;max-width:80vw;text-align:center}
+.notification.show{opacity:1}
+.joystick{position:absolute;bottom:120px;left:30px;width:120px;height:120px;border-radius:50%;background:rgba(10,14,26,.5);border:2px solid rgba(255,255,255,.15);backdrop-filter:blur(8px);display:none;pointer-events:auto;touch-action:none;z-index:25}
+.joystick.show{display:block}
+.joystick-knob{position:absolute;top:50%;left:50%;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#f4b942,#e85d04);transform:translate(-50%,-50%);box-shadow:0 4px 12px rgba(0,0,0,.4);pointer-events:none}
+#minimap{position:absolute;top:80px;right:12px;width:120px;height:120px;border-radius:16px;background:rgba(10,14,26,.8);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(8px);overflow:hidden;z-index:22;pointer-events:none}
+#minimap canvas{width:100%;height:100%;display:block}
+@media(max-width:600px){.btn{padding:14px 32px;font-size:14px;min-width:180px}.hud-btn{width:46px;height:46px;font-size:18px}.joystick{bottom:100px;left:20px}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="canvas"></canvas>
+<div id="loading">
+<div class="logo">O MUNDO<br>DE ISAAC</div>
+<div class="logo-sub">Angola · Simulador de Vida</div>
+<div class="bar"><div class="bar-fill" id="barFill"></div></div>
+<div class="load-text" id="loadText">A iniciar o universo...</div>
+</div>
+<div id="menu">
+<div class="menu-title">O MUNDO DE ISAAC</div>
+<div class="menu-sub">Simulador de Vida · Angola</div>
+<button class="btn" id="btnNew">Novo Nascimento</button>
+<button class="btn secondary" id="btnLoad">Continuar Vida</button>
+<button class="btn secondary" id="btnSettings">Definições</button>
+<div style="margin-top:32px;font-size:10px;color:#8b92a8;letter-spacing:.2em;text-align:center">v1.0 · Kianda Interactive</div>
+</div>
+<div id="hud">
+<div class="hud-top">
+<div class="hud-panel">
+<div class="money" id="hudMoney">0 Kz</div>
+<div class="time" id="hudTime">Dia 1 · 08:00</div>
+</div>
+<div class="hud-panel" style="min-width:170px">
+<div class="stat-row"><span class="stat-label">Vida</span><div class="stat-bar"><div class="stat-fill health" id="statHealth" style="width:100%"></div></div></div>
+<div class="stat-row"><span class="stat-label">Fome</span><div class="stat-bar"><div class="stat-fill hunger" id="statHunger" style="width:70%"></div></div></div>
+<div class="stat-row"><span class="stat-label">Sono</span><div class="stat-bar"><div class="stat-fill sleep" id="statSleep" style="width:80%"></div></div></div>
+<div class="stat-row"><span class="stat-label">Social</span><div class="stat-bar"><div class="stat-fill social" id="statSocial" style="width:60%"></div></div></div>
+</div>
+</div>
+<div id="minimap"><canvas id="minimapCanvas" width="240" height="240"></canvas></div>
+<div class="hud-bottom">
+<button class="hud-btn" id="hudPhone" title="Telemóvel">📱</button>
+<button class="hud-btn" id="hudMap" title="Mapa">🗺️</button>
+<button class="hud-btn" id="hudWork" title="Trabalho">💼</button>
+<button class="hud-btn" id="hudBank" title="Banco">🏦</button>
+<button class="hud-btn" id="hudShop" title="Loja">🛒</button>
+<button class="hud-btn" id="hudProfile" title="Perfil">👤</button>
+</div>
+<div class="joystick" id="joystick"><div class="joystick-knob" id="joystickKnob"></div></div>
+</div>
+<div class="modal" id="modal">
+<div class="modal-content">
+<div class="modal-header"><div class="modal-title" id="modalTitle">Título</div><button class="modal-close" id="modalClose">×</button></div>
+<div class="modal-body" id="modalBody"></div>
+</div>
+</div>
+<div class="notification" id="notification"></div>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const CITIES=[
+{name:'Luanda',x:0,z:0,pop:8000000,color:0xf4b942},
+{name:'Huambo',x:300,z:400,pop:700000,color:0xe85d04},
+{name:'Benguela',x:-150,z:500,pop:500000,color:0x5d8ae8},
+{name:'Lubango',x:150,z:800,pop:300000,color:0xe85db8},
+{name:'Cabinda',x:-200,z:-500,pop:600000,color:0x8be85d},
+{name:'Namibe',x:-300,z:700,pop:200000,color:0xf4b942},
+{name:'Bié',x:400,z:500,pop:150000,color:0xe85d04},
+{name:'Malanje',x:250,z:150,pop:400000,color:0x5d8ae8},
+{name:'Uíge',x:200,z:-200,pop:300000,color:0xe85db8},
+{name:'Moxico',x:700,z:600,pop:200000,color:0x8be85d},
+{name:'Cunene',x:100,z:1000,pop:180000,color:0xf4b942},
+{name:'Zaire',x:-100,z:-400,pop:250000,color:0xe85d04}
+];
+const FAMILY_CLASSES=[
+{name:'Muito Pobre',weight:40,wealth:[0,50000],edu:2,health:1,home:'Musseque'},
+{name:'Classe Média',weight:25,wealth:[200000,2000000],edu:6,health:6,home:'Bairro'},
+{name:'Rico',weight:15,wealth:[10000000,50000000],edu:8,health:8,home:'Condomínio'},
+{name:'Milionário',weight:8,wealth:[100000000,500000000],edu:10,health:10,home:'Talatona'},
+{name:'Órfão',weight:5,wealth:[0,100000],edu:4,health:3,home:'Instituição'},
+{name:'Filho de Empresários',weight:3,wealth:[30000000,150000000],edu:9,health:9,home:'Talatona'},
+{name:'Filho de Agricultores',weight:2,wealth:[50000,500000],edu:4,health:5,home:'Fazenda'},
+{name:'Filho de Médicos',weight:1,wealth:[5000000,25000000],edu:9,health:10,home:'Condomínio'},
+{name:'Filho de Professores',weight:1,wealth:[1000000,5000000],edu:8,health:7,home:'Bairro'}
+];
+const NAMES=['Isaac','Nzinga','Kudiama','Malu','Kiala','Ndala','Zola','Mpemba','Zuri','Kubanza','Ngola','Kianda','Tchitembo','Samba','Kambuta','Kapalandanda','Muanza','Kaxita','Bwe','Lueji'];
+const JOBS=[
+{title:'Vendedor Informal',salary:45000,edu:0,tier:0},
+{title:'Candongueiro',salary:80000,edu:0,tier:0},
+{title:'Empregado de Balcão',salary:120000,edu:2,tier:1},
+{title:'Motorista de Táxi',salary:150000,edu:2,tier:1},
+{title:'Professor Primário',salary:180000,edu:4,tier:2},
+{title:'Enfermeiro',salary:250000,edu:5,tier:2},
+{title:'Contabilista',salary:350000,edu:6,tier:3},
+{title:'Engenheiro Civil',salary:600000,edu:7,tier:4},
+{title:'Médico',salary:900000,edu:8,tier:5},
+{title:'Advogado',salary:750000,edu:8,tier:5},
+{title:'Diretor de Empresa',salary:1500000,edu:9,tier:6},
+{title:'Empresário',salary:3000000,edu:9,tier:7}
+];
+const BUSINESSES=[
+{name:'Quiosque',cost:200000,income:15000,icon:'🏪'},
+{name:'Padaria',cost:500000,income:40000,icon:'🥖'},
+{name:'Restaurante',cost:1500000,income:120000,icon:'🍽️'},
+{name:'Loja',cost:1000000,income:80000,icon:'🛍️'},
+{name:'Supermercado',cost:5000000,income:400000,icon:'🛒'},
+{name:'Farmácia',cost:2000000,income:150000,icon:'💊'},
+{name:'Oficina',cost:2500000,income:180000,icon:'🔧'},
+{name:'Escola',cost:8000000,income:500000,icon:'🏫'},
+{name:'Clínica',cost:10000000,income:700000,icon:'🏥'},
+{name:'Empresa Tech',cost:20000000,income:1500000,icon:'💻'},
+{name:'Hotel',cost:30000000,income:2000000,icon:'🏨'},
+{name:'Banco',cost:100000000,income:8000000,icon:'🏦'},
+{name:'Telecom',cost:200000000,income:15000000,icon:'📡'},
+{name:'Companhia Aérea',cost:500000000,income:30000000,icon:'✈️'}
+];
+const HOUSES=[
+{name:'Casa Simples',cost:500000,rent:25000,icon:'🏚️'},
+{name:'Apartamento',cost:3000000,rent:80000,icon:'🏢'},
+{name:'Casa Média',cost:8000000,rent:150000,icon:'🏠'},
+{name:'Casa Grande',cost:25000000,rent:300000,icon:'🏡'},
+{name:'Mansão',cost:100000000,rent:800000,icon:'🏰'},
+{name:'Villa Talatona',cost:500000000,rent:2000000,icon:'🏛️'}
+];
+const VEHICLES=[
+{name:'Bicicleta',cost:50000,speed:0.3,icon:'🚲'},
+{name:'Mota',cost:300000,speed:0.8,icon:'🏍️'},
+{name:'Carro Usado',cost:1500000,speed:1.2,icon:'🚗'},
+{name:'Carro Novo',cost:8000000,speed:1.5,icon:'🚙'},
+{name:'SUV',cost:15000000,speed:1.4,icon:'🚐'},
+{name:'Mota Desportiva',cost:5000000,speed:1.8,icon:'🏎️'},
+{name:'Carro de Luxo',cost:50000000,speed:2.0,icon:'🏎️'},
+{name:'Candongueiro',cost:800000,speed:0.9,icon:'🚐'},
+{name:'Camião',cost:2000000,speed:0.7,icon:'🚚'},
+{name:'Autocarro',cost:5000000,speed:0.9,icon:'🚌'},
+{name:'Helicóptero',cost:100000000,speed:3.0,icon:'🚁'},
+{name:'Avião',cost:500000000,speed:5.0,icon:'✈️'}
+];
+
+class Game{
+constructor(){
+this.state={day:1,hour:8,minute:0,timeScale:1,loaded:false,player:null,world:null};
+this.db=null;
+this.init();
+}
+async init(){
+this.setLoading(10,'A preparar base de dados...');
+await this.initDB();
+this.setLoading(30,'A criar universo...');
+await this.loadThree();
+this.setLoading(50,'A gerar Angola...');
+this.buildWorld();
+this.setLoading(70,'A carregar sistemas...');
+this.initSystems();
+this.setLoading(90,'A ligar tudo...');
+this.setLoading(100,'Pronto!');
+setTimeout(()=>{
+document.getElementById('loading').classList.add('hide');
+document.getElementById('menu').classList.add('show');
+this.state.loaded=true;
+},600);
+this.bindUI();
+this.startLoop();
+}
+setLoading(p,t){
+document.getElementById('barFill').style.width=p+'%';
+document.getElementById('loadText').textContent=t;
+}
+async initDB(){
+return new Promise((res,rej)=>{
+const req=indexedDB.open('OMundoDeIsaac',1);
+req.onupgradeneeded=e=>{
+const db=e.target.result;
+if(!db.objectStoreNames.contains('saves'))db.createObjectStore('saves',{keyPath:'id'});
+if(!db.objectStoreNames.contains('world'))db.createObjectStore('world',{keyPath:'id'});
+};
+req.onsuccess=e=>{this.db=e.target.result;res();};
+req.onerror=e=>{console.warn('IDB failed',e);res();};
+});
+}
+async loadThree(){
+this.scene=new THREE.Scene();
+this.scene.background=new THREE.Color(0x0a0e1a);
+this.scene.fog=new THREE.Fog(0x0a0e1a,50,400);
+const canvas=document.getElementById('canvas');
+this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+this.renderer.setSize(window.innerWidth,window.innerHeight);
+this.renderer.shadowMap.enabled=true;
+this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+this.renderer.toneMapping=THREE.ACESFilmicToneMapping;
+this.renderer.toneMappingExposure=1.1;
+this.camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,2000);
+this.camera.position.set(0,15,20);
+const ambient=new THREE.AmbientLight(0x8899bb,0.5);
+this.scene.add(ambient);
+this.sun=new THREE.DirectionalLight(0xffddaa,1.5);
+this.sun.position.set(50,80,30);
+this.sun.castShadow=true;
+this.sun.shadow.mapSize.set(2048,2048);
+this.sun.shadow.camera.left=-100;
+this.sun.shadow.camera.right=100;
+this.sun.shadow.camera.top=100;
+this.sun.shadow.camera.bottom=-100;
+this.sun.shadow.camera.far=300;
+this.scene.add(this.sun);
+this.hemi=new THREE.HemisphereLight(0x88aaff,0x443322,0.4);
+this.scene.add(this.hemi);
+window.addEventListener('resize',()=>{
+this.camera.aspect=window.innerWidth/window.innerHeight;
+this.camera.updateProjectionMatrix();
+this.renderer.setSize(window.innerWidth,window.innerHeight);
+});
+}
+buildWorld(){
+const groundGeo=new THREE.PlaneGeometry(2000,2000,100,100);
+const groundMat=new THREE.MeshStandardMaterial({color:0x3a5a3a,roughness:0.9});
+const ground=new THREE.Mesh(groundGeo,groundMat);
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+this.scene.add(ground);
+this.terrain=ground;
+const roadGeo=new THREE.PlaneGeometry(1900,20);
+const roadMat=new THREE.MeshStandardMaterial({color:0x333333,roughness:0.7});
+for(let i=-1000;i<=1000;i+=100){
+const road=new THREE.Mesh(roadGeo,roadMat);
+road.rotation.x=-Math.PI/2;
+road.position.set(0,0.01,i);
+road.receiveShadow=true;
+this.scene.add(road);
+const road2=new THREE.Mesh(new THREE.PlaneGeometry(20,1900),roadMat);
+road2.rotation.x=-Math.PI/2;
+road2.position.set(i,0.01,0);
+road2.receiveShadow=true;
+this.scene.add(road2);
+}
+this.cities=[];
+CITIES.forEach((c,idx)=>{
+const cityGroup=new THREE.Group();
+cityGroup.position.set(c.x,0,c.z);
+const citySize=30+c.pop/200000;
+const baseGeo=new THREE.CircleGeometry(citySize,32);
+const baseMat=new THREE.MeshStandardMaterial({color:c.color,roughness:0.8,emissive:c.color,emissiveIntensity:0.05});
+const base=new THREE.Mesh(baseGeo,baseMat);
+base.rotation.x=-Math.PI/2;
+base.position.y=0.02;
+base.receiveShadow=true;
+cityGroup.add(base);
+const buildingCount=Math.min(80,Math.floor(c.pop/100000)+15);
+for(let i=0;i<buildingCount;i++){
+const angle=Math.random()*Math.PI*2;
+const radius=Math.random()*citySize*0.8;
+const bx=Math.cos(angle)*radius;
+const bz=Math.sin(angle)*radius;
+const h=2+Math.random()*15;
+const w=2+Math.random()*4;
+const d=2+Math.random()*4;
+const bGeo=new THREE.BoxGeometry(w,h,d);
+const bMat=new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(0.08+Math.random()*0.1,0.5,0.4+Math.random()*0.3),roughness:0.6,metalness:0.1});
+const b=new THREE.Mesh(bGeo,bMat);
+b.position.set(bx,h/2,bz);
+b.castShadow=true;
+b.receiveShadow=true;
+cityGroup.add(b);
+if(Math.random()<0.3){
+const windowMat=new THREE.MeshStandardMaterial({color:0xf4b942,emissive:0xf4b942,emissiveIntensity:0.8});
+for(let w=0;w<3;w++){
+const win=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.5),windowMat);
+win.position.set(bx+(Math.random()-0.5)*w,h*0.4+Math.random()*h*0.4,bz+d/2+0.01);
+cityGroup.add(win);
+}
+}
+}
+for(let i=0;i<20;i++){
+const angle=Math.random()*Math.PI*2;
+const radius=citySize*(0.6+Math.random()*0.5);
+const tx=Math.cos(angle)*radius;
+const tz=Math.sin(angle)*radius;
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.4,3,6),new THREE.MeshStandardMaterial({color:0x4a3020,roughness:0.9}));
+trunk.position.set(tx,1.5,tz);
+trunk.castShadow=true;
+cityGroup.add(trunk);
+const leaves=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,8),new THREE.MeshStandardMaterial({color:0x2d5a2d,roughness:0.85}));
+leaves.position.set(tx,4,tz);
+leaves.castShadow=true;
+cityGroup.add(leaves);
+}
+this.scene.add(cityGroup);
+this.cities.push({...c,group:cityGroup});
+});
+for(let i=0;i<100;i++){
+const angle=Math.random()*Math.PI*2;
+const radius=50+Math.random()*400;
+const tx=Math.cos(angle)*radius;
+const tz=Math.sin(angle)*radius;
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.5,4,6),new THREE.MeshStandardMaterial({color:0x4a3020,roughness:0.9}));
+trunk.position.set(tx,2,tz);
+trunk.castShadow=true;
+this.scene.add(trunk);
+const leaves=new THREE.Mesh(new THREE.SphereGeometry(2.5,8,8),new THREE.MeshStandardMaterial({color:0x2d5a2d,roughness:0.85}));
+leaves.position.set(tx,5.5,tz);
+leaves.castShadow=true;
+this.scene.add(leaves);
+}
+const water=new THREE.Mesh(new THREE.PlaneGeometry(800,800,1,1),new THREE.MeshStandardMaterial({color:0x1a4a7a,transparent:true,opacity:0.85,roughness:0.1,metalness:0.3}));
+water.rotation.x=-Math.PI/2;
+water.position.set(-500,0.1,500);
+this.scene.add(water);
+this.rainGroup=new THREE.Group();
+for(let i=0;i<300;i++){
+const drop=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.8),new THREE.MeshBasicMaterial({color:0x88aaff,transparent:true,opacity:0.6}));
+drop.position.set((Math.random()-0.5)*100,Math.random()*30,(Math.random()-0.5)*100);
+drop.userData.vy=-0.8-Math.random()*0.5;
+this.rainGroup.add(drop);
+}
+this.rainGroup.visible=false;
+this.scene.add(this.rainGroup);
+this.initPlayer();
+this.bindWorldEvents();
+}
+bindWorldEvents(){
+const keys={};
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape')this.closeModal();});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+this.keys=keys;
+}
+initPlayer(){
+this.player={
+mesh:null,
+name:'',
+familyClass:null,
+wealth:0,
+bankBalance:0,
+loan:0,
+health:100,hunger:70,sleep:80,social:60,
+age:0,year:2000,
+job:null,
+ownedBusinesses:[],
+ownedHouses:[],
+ownedVehicles:[],
+relationships:[],
+children:[],
+spouse:null,
+skills:{education:0},
+achievements:[],
+position:new THREE.Vector3(0,0,0),
+target:new THREE.Vector3(0,0,0),
+speed:8
+};
+this.player.mesh=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(0.4,1.2,4,8),new THREE.MeshStandardMaterial({color:0xf4b942,roughness:0.5}));
+body.position.y=1.2;
+body.castShadow=true;
+this.player.mesh.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(0.35,12,12),new THREE.MeshStandardMaterial({color:0x8b5a3a,roughness:0.6}));
+head.position.y=2.15;
+head.castShadow=true;
+this.player.mesh.add(head);
+this.player.mesh.position.copy(this.player.position);
+this.scene.add(this.player.mesh);
+this.player.body=body;
+this.player.head=head;
+}
+initSystems(){
+this.cameraController=new CameraController(this);
+this.ui=new UIManager(this);
+this.npcSystem=new NPCSystem(this);
+this.economy=new EconomySystem(this);
+this.timeSystem=new TimeSystem(this);
+this.audioSystem=new AudioSystem(this);
+this.weatherSystem=new WeatherSystem(this);
+this.vehicleSystem=new VehicleSystem(this);
+this.multiplayer=new MultiplayerSystem(this);
+this.npcs=this.npcSystem.spawnNPCs(60);
+}
+bindUI(){
+document.getElementById('btnNew').addEventListener('click',()=>this.newLife());
+document.getElementById('btnLoad').addEventListener('click',()=>this.loadLife());
+document.getElementById('btnSettings').addEventListener('click',()=>this.showSettings());
+document.getElementById('modalClose').addEventListener('click',()=>this.closeModal());
+document.getElementById('hudPhone').addEventListener('click',()=>this.ui.openPhone());
+document.getElementById('hudMap').addEventListener('click',()=>this.ui.openMap());
+document.getElementById('hudWork').addEventListener('click',()=>this.ui.openWork());
+document.getElementById('hudBank').addEventListener('click',()=>this.ui.openBank());
+document.getElementById('hudShop').addEventListener('click',()=>this.ui.openShop());
+document.getElementById('hudProfile').addEventListener('click',()=>this.ui.openProfile());
+const joystick=document.getElementById('joystick');
+const knob=document.getElementById('joystickKnob');
+let joyActive=false,joyStart={x:0,y:0},joyDir={x:0,y:0};
+joystick.addEventListener('touchstart',e=>{e.preventDefault();joyActive=true;const t=e.touches[0];joyStart={x:t.clientX,y:t.clientY};joystick.classList.add('show');},{passive:false});
+joystick.addEventListener('touchmove',e=>{e.preventDefault();if(!joyActive)return;const t=e.touches[0];const dx=t.clientX-joyStart.x;const dy=t.clientY-joyStart.y;const len=Math.min(Math.hypot(dx,dy),50);const ang=Math.atan2(dy,dx);joyDir={x:Math.cos(ang)*len/50,y:Math.sin(ang)*len/50};knob.style.left=`calc(50% + ${Math.cos(ang)*len}px)`;knob.style.top=`calc(50% + ${Math.sin(ang)*len}px)`;},{passive:false});
+joystick.addEventListener('touchend',e=>{e.preventDefault();joyActive=false;joyDir={x:0,y:0};knob.style.left='50%';knob.style.top='50%';joystick.classList.remove('show');},{passive:false});
+this.joyDir=joyDir;this.joyActive=()=>joyActive;
+document.getElementById('canvas').addEventListener('touchstart',e=>{
+if(this.state.player&&!joyActive){const t=e.touches[0];this.ui._lastTouch={x:t.clientX,y:t.clientY};}
+},{passive:true});
+}
+newLife(){
+const family=this.rollFamily();
+this.player.name=family.childName;
+this.player.familyClass=family.className;
+this.player.wealth=family.wealth;
+this.player.bankBalance=family.wealth;
+this.player.skills.education=family.edu;
+this.player.health=family.health*10;
+this.player.position.set(family.x,0,family.z);
+this.player.mesh.position.copy(this.player.position);
+this.player.age=0;
+this.player.year=2000;
+this.state.player=this.player;
+document.getElementById('menu').classList.remove('show');
+document.getElementById('hud').classList.add('show');
+document.getElementById('joystick').classList.add('show');
+this.ui.notify(`Bem-vindo, ${family.childName}! Nasceste ${family.className}.`);
+this.ui.openProfile();
+this.economy.init();
+this.saveLife();
+}
+rollFamily(){
+const total=FAMILY_CLASSES.reduce((s,f)=>s+f.weight,0);
+let r=Math.random()*total;
+let picked=FAMILY_CLASSES[0];
+for(const f of FAMILY_CLASSES){r-=f.weight;if(r<=0){picked=f;break;}}
+const wealth=Math.floor(picked.wealth[0]+Math.random()*(picked.wealth[1]-picked.wealth[0]));
+const city=CITIES[Math.floor(Math.random()*CITIES.length)];
+return{
+childName:NAMES[Math.floor(Math.random()*NAMES.length)],
+className:picked.name,
+wealth,
+edu:picked.edu,
+health:picked.health,
+home:picked.home,
+x:city.x+(Math.random()-0.5)*30,
+z:city.z+(Math.random()-0.5)*30,
+city:city.name
+};
+}
+async saveLife(){
+if(!this.db)return;
+const save={
+id:'player',
+data:JSON.stringify({
+name:this.player.name,
+familyClass:this.player.familyClass,
+wealth:this.player.wealth,
+bankBalance:this.player.bankBalance,
+loan:this.player.loan,
+health:this.player.health,
+age:this.player.age,
+year:this.player.year,
+job:this.player.job,
+skills:this.player.skills,
+ownedBusinesses:this.player.ownedBusinesses,
+ownedHouses:this.player.ownedHouses,
+ownedVehicles:this.player.ownedVehicles,
+relationships:this.player.relationships,
+children:this.player.children,
+spouse:this.player.spouse,
+achievements:this.player.achievements,
+position:{x:this.player.position.x,y:this.player.position.y,z:this.player.position.z},
+day:this.state.day,
+hour:this.state.hour
+}),
+timestamp:Date.now()
+};
+const tx=this.db.transaction('saves','readwrite');
+tx.objectStore('saves').put(save);
+}
+async loadLife(){
+if(!this.db)return;
+const tx=this.db.transaction('saves','readonly');
+const req=tx.objectStore('saves').get('player');
+req.onsuccess=()=>{
+const save=req.result;
+if(!save){this.ui.notify('Nenhuma vida guardada.');return;}
+try{
+const d=JSON.parse(save.data);
+this.player.name=d.name;
+this.player.familyClass=d.familyClass;
+this.player.wealth=d.wealth;
+this.player.bankBalance=d.bankBalance;
+this.player.loan=d.loan;
+this.player.health=d.health;
+this.player.age=d.age;
+this.player.year=d.year;
+this.player.job=d.job;
+this.player.skills=d.skills;
+this.player.ownedBusinesses=d.ownedBusinesses;
+this.player.ownedHouses=d.ownedHouses;
+this.player.ownedVehicles=d.ownedVehicles;
+this.player.relationships=d.relationships;
+this.player.children=d.children;
+this.player.spouse=d.spouse;
+this.player.achievements=d.achievements;
+this.player.position.set(d.position.x,d.position.y,d.position.z);
+this.player.mesh.position.copy(this.player.position);
+this.state.day=d.day;
+this.state.hour=d.hour;
+this.state.player=this.player;
+document.getElementById('menu').classList.remove('show');
+document.getElementById('hud').classList.add('show');
+document.getElementById('joystick').classList.add('show');
+this.ui.notify(`Vida de ${this.player.name} restaurada.`);
+this.economy.init();
+}catch(e){this.ui.notify('Erro ao carregar.');}
+};
+}
+showSettings(){
+this.ui.openModal('Definições',`
+<div class="item"><span class="item-name">Som Ambiente</span><input type="range" id="setVolume" min="0" max="100" value="50"></div>
+<div class="item"><span class="item-name">Qualidade Gráfica</span><select id="setQuality" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:6px"><option>Baixa</option><option selected>Média</option><option>Alta</option></select></div>
+<div class="item"><span class="item-name">Apagar Progresso</span><button class="item-btn" id="setDelete">Apagar</button></div>
+`);
+setTimeout(()=>{
+document.getElementById('setVolume')?.addEventListener('input',e=>{if(this.audioSystem.masterGain)this.audioSystem.masterGain.gain.value=e.target.value/100;});
+document.getElementById('setQuality')?.addEventListener('change',e=>{const q=e.target.value;this.renderer.setPixelRatio(q==='Baixa'?1:q==='Alta'?Math.min(2,window.devicePixelRatio):Math.min(1.5,window.devicePixelRatio));});
+document.getElementById('setDelete')?.addEventListener('click',()=>{if(this.db){const tx=this.db.transaction('saves','readwrite');tx.objectStore('saves').clear();this.ui.notify('Progresso apagado.');}});
+},100);
+}
+closeModal(){document.getElementById('modal').classList.remove('show');}
+startLoop(){
+let last=performance.now();
+const loop=(now)=>{
+const dt=Math.min((now-last)/1000,0.1);
+last=now;
+if(this.state.loaded){
+this.update(dt);
+this.renderer.render(this.scene,this.camera);
+}
+requestAnimationFrame(loop);
+};
+requestAnimationFrame(loop);
+}
+update(dt){
+this.timeSystem.update(dt);
+this.weatherSystem.update(dt);
+this.cameraController.update(dt);
+this.updatePlayer(dt);
+this.npcSystem.update(dt);
+this.economy.update(dt);
+this.vehicleSystem.update(dt);
+this.multiplayer.update(dt);
+this.ui.update(dt);
+}
+updatePlayer(dt){
+if(!this.state.player)return;
+const p=this.player;
+let moved=false;
+if(this.keys){
+const speed=p.speed*dt;
+const forward=new THREE.Vector3();
+this.camera.getWorldDirection(forward);
+forward.y=0;forward.normalize();
+const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0));
+if(this.keys['w']||this.keys['arrowup']){p.position.addScaledVector(forward,speed);moved=true;}
+if(this.keys['s']||this.keys['arrowdown']){p.position.addScaledVector(forward,-speed);moved=true;}
+if(this.keys['a']||this.keys['arrowleft']){p.position.addScaledVector(right,-speed);moved=true;}
+if(this.keys['d']||this.keys['arrowright']){p.position.addScaledVector(right,speed);moved=true;}
+}
+if(this.joyActive&&this.joyActive()){
+const speed=p.speed*dt;
+const fwd=new THREE.Vector3();
+this.camera.getWorldDirection(fwd);fwd.y=0;fwd.normalize();
+const rgt=new THREE.Vector3().crossVectors(fwd,new THREE.Vector3(0,1,0));
+p.position.addScaledVector(fwd,-this.joyDir.y*speed);
+p.position.addScaledVector(rgt,this.joyDir.x*speed);
+moved=true;
+}
+if(moved){
+const b=p.position.y;
+p.position.y=Math.abs(Math.sin(performance.now()*0.01))*0.15;
+p.mesh.position.copy(p.position);
+p.mesh.position.y-=b;
+p.hunger=Math.max(0,p.hunger-dt*0.8);
+p.sleep=Math.max(0,p.sleep-dt*0.4);
+p.social=Math.max(0,p.social-dt*0.2);
+}
+p.health=Math.max(0,Math.min(100,p.health+(p.hunger>20&&p.sleep>20?dt*0.3:-dt*0.5)));
+this.ui.updateHUD();
+}
+}
+
+class CameraController{
+constructor(game){
+this.game=game;
+this.angle=0;
+this.pitch=0.6;
+this.distance=15;
+this.target=new THREE.Vector3();
+const canvas=document.getElementById('canvas');
+canvas.addEventListener('mousedown',e=>{this.dragging=true;this.lx=e.clientX;this.ly=e.clientY;});
+window.addEventListener('mouseup',()=>{this.dragging=false;});
+window.addEventListener('mousemove',e=>{
+if(!this.dragging)return;
+const dx=e.clientX-this.lx;
+const dy=e.clientY-this.ly;
+this.angle-=dx*0.005;
+this.pitch=Math.max(0.2,Math.min(1.4,this.pitch+dy*0.005));
+this.lx=e.clientX;this.ly=e.clientY;
+});
+canvas.addEventListener('wheel',e=>{
+this.distance=Math.max(5,Math.min(40,this.distance+e.deltaY*0.02));
+},{passive:true});
+let pinchStart=0;
+canvas.addEventListener('touchstart',e=>{
+if(e.touches.length===2){
+pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+}
+},{passive:true});
+canvas.addEventListener('touchmove',e=>{
+if(e.touches.length===2){
+const dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+if(pinchStart){this.distance=Math.max(5,Math.min(40,this.distance+(pinchStart-dist)*0.05));}
+pinchStart=dist;
+}
+},{passive:true});
+canvas.addEventListener('touchend',e=>{if(e.touches.length<2)pinchStart=0;});
+}
+update(){
+const g=this.game;
+if(!g.state.player)return;
+const pos=g.player.position;
+this.target.lerp(pos,0.1);
+const x=this.target.x+Math.sin(this.angle)*Math.cos(this.pitch)*this.distance;
+const y=this.target.y+Math.sin(this.pitch)*this.distance+2;
+const z=this.target.z+Math.cos(this.angle)*Math.cos(this.pitch)*this.distance;
+g.camera.position.set(x,y,z);
+g.camera.lookAt(this.target.x,this.target.y+1.5,this.target.z);
+}
+}
+
+class UIManager{
+constructor(game){this.game=game;this._lastTouch=null;}
+update(){}
+updateHUD(){
+const p=this.game.player;
+if(!p)return;
+document.getElementById('hudMoney').textContent=this.formatMoney(p.bankBalance);
+document.getElementById('hudTime').textContent=`Dia ${this.game.state.day} · ${String(Math.floor(this.game.state.hour)).padStart(2,'0')}:${String(Math.floor((this.game.state.hour%1)*60)).padStart(2,'0')}`;
+document.getElementById('statHealth').style.width=p.health+'%';
+document.getElementById('statHunger').style.width=p.hunger+'%';
+document.getElementById('statSleep').style.width=p.sleep+'%';
+document.getElementById('statSocial').style.width=p.social+'%';
+}
+formatMoney(v){
+if(v>=1000000000)return (v/1000000000).toFixed(1)+'B Kz';
+if(v>=1000000)return (v/1000000).toFixed(1)+'M Kz';
+if(v>=1000)return (v/1000).toFixed(1)+'K Kz';
+return v+' Kz';
+}
+notify(msg,dur=3000){
+const el=document.getElementById('notification');
+el.textContent=msg;
+el.classList.add('show');
+clearTimeout(this._to);
+this._to=setTimeout(()=>el.classList.remove('show'),dur);
+}
+openModal(title,html){
+document.getElementById('modalTitle').textContent=title;
+document.getElementById('modalBody').innerHTML=html;
+document.getElementById('modal').classList.add('show');
+}
+openPhone(){
+const p=this.game.player;
+const contacts=p.relationships.map(r=>`<div class="item"><div><div class="item-name">${r.name}</div><div class="item-desc">${r.type} · ${r.level}%</div></div><button class="item-btn" onclick="game.ui.callContact('${r.name}')">Ligar</button></div>`).join('')||'<div class="item"><div class="item-desc">Sem contactos. Conheça pessoas no mundo!</div></div>';
+this.openModal('📱 Telemóvel',`
+<div class="item"><div><div class="item-name">Estado do Telefone</div><div class="item-desc">${Math.floor(70+Math.random()*30)}% bateria</div></div></div>
+<div class="item"><div><div class="item-name">Mensagens</div><div class="item-desc">0 novas</div></div></div>
+<div style="margin:16px 0 8px;font-weight:700;font-size:12px;letter-spacing:.1em;color:#8b92a8">CONTACTOS</div>
+${contacts}
+`);
+}
+callContact(name){
+this.notify(`A ligar para ${name}...`);
+setTimeout(()=>this.notify(`${name} atendeu. Conversa saudável.`),1500);
+const p=this.game.player;
+p.social=Math.min(100,p.social+15);
+}
+openMap(){
+const cities=CITIES.map(c=>`<div class="item"><div><div class="item-name">${c.name}</div><div class="item-desc">Pop: ${(c.pop/1000000).toFixed(1)}M · ${c.x},${c.z}</div></div><button class="item-btn" onclick="game.ui.travelTo('${c.name}')">Viajar</button></div>`).join('');
+this.openModal('🗺️ Mapa de Angola',`
+<div class="item" style="background:rgba(244,185,66,.15)"><div class="item-desc">Posição: ${this.game.player.position.x.toFixed(0)}, ${this.game.player.position.z.toFixed(0)}</div></div>
+${cities}
+`);
+}
+travelTo(name){
+const c=CITIES.find(x=>x.name===name);
+if(!c)return;
+const cost=Math.floor(Math.hypot(c.x-this.game.player.position.x,c.z-this.game.player.position.z)*100);
+if(this.game.player.bankBalance<cost){this.notify(`Precisas ${this.formatMoney(cost)} para viajar.`);return;}
+this.game.player.bankBalance-=cost;
+this.game.player.position.set(c.x,0,c.z);
+this.game.player.mesh.position.copy(this.game.player.position);
+this.notify(`Viajaste para ${name}. Custo: ${this.formatMoney(cost)}`);
+this.closeModal();
+}
+openWork(){
+const p=this.game.player;
+const available=JOBS.filter(j=>j.edu<=p.skills.education);
+const list=available.map(j=>`<div class="item"><div><div class="item-name">${j.title}</div><div class="item-desc">${this.formatMoney(j.salary)}/mês</div></div><button class="item-btn" onclick="game.ui.applyJob('${j.title}')" ${p.job===j.title?'disabled':''}>${p.job===j.title?'Atual':'Candidatar'}</button></div>`).join('');
+this.openModal('💼 Trabalho',`
+<div class="item"><div><div class="item-name">Emprego Atual</div><div class="item-desc">${p.job||'Desempregado'}</div></div>${p.job?'<button class="item-btn" onclick="game.ui.quitJob()">Demitir</button>':''}</div>
+<div style="margin:16px 0 8px;font-weight:700;font-size:12px;letter-spacing:.1em;color:#8b92a8">VAGAS DISPONÍVEIS</div>
+${list}
+<div style="margin:16px 0 8px;font-weight:700;font-size:12px;letter-spacing:.1em;color:#8b92a8">CRIAR EMPRESA</div>
+${BUSINESSES.map(b=>`<div class="item"><div><div class="item-name">${b.icon} ${b.name}</div><div class="item-desc">Custo: ${this.formatMoney(b.cost)} · ${this.formatMoney(b.income)}/mês</div></div><button class="item-btn" onclick="game.ui.buyBusiness('${b.name}')" ${p.bankBalance<b.cost?'disabled':''}>Criar</button></div>`).join('')}
+`);
+}
+applyJob(title){
+const job=JOBS.find(j=>j.title===title);
+if(!job)return;
+this.game.player.job=title;
+this.notify(`Contratado: ${title}`);
+this.openWork();
+}
+quitJob(){
+this.game.player.job=null;
+this.notify('Pediste demissão.');
+this.openWork();
+}
+buyBusiness(name){
+const b=BUSINESSES.find(x=>x.name===name);
+if(!b||this.game.player.bankBalance<b.cost)return;
+this.game.player.bankBalance-=b.cost;
+this.game.player.ownedBusinesses.push({name:b.name,income:b.income,icon:b.icon});
+this.notify(`${b.icon} ${b.name} criada!`);
+this.openWork();
+}
+openBank(){
+const p=this.game.player;
+this.openModal('🏦 Banco',`
+<div class="item"><div><div class="item-name">Saldo</div><div class="item-desc">${this.formatMoney(p.bankBalance)}</div></div></div>
+<div class="item"><div><div class="item-name">Empréstimo</div><div class="item-desc">${this.formatMoney(p.loan)}</div></div><button class="item-btn" onclick="game.ui.takeLoan()">Pedir</button></div>
+<div class="item"><div><div class="item-name">Depositar</div><div class="item-desc">Guardar dinheiro</div></div><button class="item-btn" onclick="game.ui.deposit()">Depositar</button></div>
+<div class="item"><div><div class="item-name">Investir em Ouro</div><div class="item-desc">Rendimento 3%/mês</div></div><button class="item-btn" onclick="game.ui.investGold()">Investir 100K</button></div>
+`);
+}
+takeLoan(){
+const p=this.game.player;
+const amount=Math.min(500000,p.bankBalance*0.5+100000);
+p.bankBalance+=amount;
+p.loan+=amount*1.18;
+this.notify(`Empréstimo: ${this.formatMoney(amount)}`);
+this.openBank();
+}
+deposit(){
+const p=this.game.player;
+const amount=Math.min(100000,p.bankBalance*0.5);
+this.notify(`${this.formatMoney(amount)} depositado com juros.`);
+this.openBank();
+}
+investGold(){
+const p=this.game.player;
+if(p.bankBalance<100000){this.notify('Saldo insuficiente.');return;}
+p.bankBalance-=100000;
+p.bankBalance+=103000;
+this.notify('Investimento em ouro: +3.000 Kz');
+this.openBank();
+}
+openShop(){
+const p=this.game.player;
+this.openModal('🛒 Loja',`
+<div style="margin:8px 0;font-weight:700;font-size:12px;letter-spacing:.1em;color:#8b92a8">CASAS</div>
+${HOUSES.map(h=>`<div class="item"><div><div class="item-name">${h.icon} ${h.name}</div><div class="item-desc">${this.formatMoney(h.cost)} · Renda ${this.formatMoney(h.rent)}/mês</div></div><button class="item-btn" onclick="game.ui.buyHouse('${h.name}')" ${p.bankBalance<h.cost?'disabled':''}>Comprar</button></div>`).join('')}
+<div style="margin:16px 0 8px;font-weight:700;font-size:12px;letter-spacing:.1em;color:#8b92a8">VEÍCULOS</div>
+${VEHICLES.map(v=>`<div class="item"><div><div class="item-name">${v.icon} ${v.name}</div><div class="item-desc">${this.formatMoney(v.cost)}</div></div><button class="item-btn" onclick="game.ui.buyVehicle('${v.name}')" ${p.bankBalance<v.cost?'disabled':''}>Comprar</button></div>`).join('')}
+`);
+}
+buyHouse(name){
+const h=HOUSES.find(x=>x.name===name);
+if(!h||this.game.player.bankBalance<h.cost)return;
+this.game.player.bankBalance-=h.cost;
+this.game.player.ownedHouses.push(h);
+this.notify(`${h.icon} ${h.name} comprada!`);
+this.openShop();
+}
+buyVehicle(name){
+const v=VEHICLES.find(x=>x.name===name);
+if(!v||this.game.player.bankBalance<v.cost)return;
+this.game.player.bankBalance-=v.cost;
+this.game.player.ownedVehicles.push(v);
+this.notify(`${v.icon} ${v.name} comprado!`);
+this.openShop();
+}
+openProfile(){
+const p=this.game.player;
+if(!p)return;
+this.openModal('👤 Perfil',`
+<div class="item"><div><div class="item-name">${p.name}</div><div class="item-desc">${p.familyClass}</div></div></div>
+<div class="item"><div><div class="item-name">Saldo</div><div class="item-desc">${this.formatMoney(p.bankBalance)}</div></div></div>
+<div class="item"><div><div class="item-name">Idade</div><div class="item-desc">${p.age} anos · ${p.year}</div></div></div>
+<div class="item"><div><div class="item-name">Emprego</div><div class="item-desc">${p.job||'Desempregado'}</div></div></div>
+<div class="item"><div><div class="item-name">Educação</div><div class="item-desc">Nível ${p.skills.education}/10</div></div><button class="item-btn" onclick="game.ui.study()">Estudar</button></div>
+<div class="item"><div><div class="item-name">Casas</div><div class="item-desc">${p.ownedHouses.length} propriedades</div></div></div>
+<div class="item"><div><div class="item-name">Empresas</div><div class="item-desc">${p.ownedBusinesses.length} negócios</div></div></div>
+<div class="item"><div><div class="item-name">Veículos</div><div class="item-desc">${p.ownedVehicles.length} viaturas</div></div></div>
+<div class="item"><div><div class="item-name">Família</div><div class="item-desc">${p.spouse?'Casado com '+p.spouse:'Solteiro'} · ${p.children.length} filhos</div></div><button class="item-btn" onclick="game.ui.findLove()">Procurar</button></div>
+<div class="item"><div><div class="item-name">Comer</div><div class="item-desc">Restaurar fome</div></div><button class="item-btn" onclick="game.ui.eat()">Comer</button></div>
+<div class="item"><div><div class="item-name">Dormir</div><div class="item-desc">Restaurar sono</div></div><button class="item-btn" onclick="game.ui.sleep()">Dormir</button></div>
+`);
+}
+study(){
+const p=this.game.player;
+if(p.bankBalance<50000){this.notify('Precisas 50.000 Kz para estudar.');return;}
+p.bankBalance-=50000;
+p.skills.education=Math.min(10,p.skills.education+1);
+this.notify(`Educação: nível ${p.skills.education}`);
+this.openProfile();
+}
+findLove(){
+const p=this.game.player;
+if(p.spouse){this.notify('Já estás casado.');return;}
+const names=['Ana','Maria','João','Pedro','Luísa','Carlos','Beatriz','Miguel'];
+const name=names[Math.floor(Math.random()*names.length)];
+p.relationships.push({name,type:'Romance',level:50});
+if(Math.random()<0.3){p.spouse=name;this.notify(`Casaste com ${name}!`);}
+else this.notify(`Conheceste ${name}.`);
+this.openProfile();
+}
+eat(){
+this.game.player.hunger=100;
+this.notify('Refeição completa.');
+this.openProfile();
+}
+sleep(){
+this.game.player.sleep=100;
+this.notify('Dormiste bem.');
+this.openProfile();
+}
+}
+
+class NPCSystem{
+constructor(game){this.game=game;this.npcs=[];}
+spawnNPCs(count){
+for(let i=0;i<count;i++){
+const city=CITIES[Math.floor(Math.random()*CITIES.length)];
+const npc={
+mesh:new THREE.Group(),
+name:NAMES[Math.floor(Math.random()*NAMES.length)]+'_'+Math.floor(Math.random()*1000),
+profession:JOBS[Math.floor(Math.random()*JOBS.length)].title,
+needs:{hunger:Math.random()*100,sleep:Math.random()*100,social:Math.random()*100,fun:Math.random()*100},
+state:'idle',timer:0,
+position:new THREE.Vector3(city.x+(Math.random()-0.5)*40,0,city.z+(Math.random()-0.5)*40),
+target:new THREE.Vector3()
+};
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(0.35,1,4,6),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(Math.random(),0.6,0.5),roughness:0.6}));
+body.position.y=1;
+body.castShadow=true;
+npc.mesh.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(0.3,8,8),new THREE.MeshStandardMaterial({color:0x8b5a3a,roughness:0.6}));
+head.position.y=1.85;
+npc.mesh.add(head);
+npc.mesh.position.copy(npc.position);
+this.game.scene.add(npc.mesh);
+this.npcs.push(npc);
+}
+return this.npcs;
+}
+update(dt){
+for(const npc of this.npcs){
+npc.timer-=dt;
+if(npc.timer<=0){
+npc.timer=2+Math.random()*5;
+if(npc.needs.hunger<30){npc.state='eating';npc.needs.hunger=100;}
+else if(npc.needs.sleep<30){npc.state='sleeping';npc.needs.sleep=100;}
+else if(npc.needs.social<30){npc.state='socializing';npc.needs.social=100;}
+else{
+npc.state='wandering';
+npc.target.set(npc.position.x+(Math.random()-0.5)*30,0,npc.position.z+(Math.random()-0.5)*30);
+}
+}
+if(npc.state==='wandering'){
+const dir=new THREE.Vector3().subVectors(npc.target,npc.position);
+dir.y=0;
+if(dir.length()>0.5){
+dir.normalize();
+npc.position.addScaledVector(dir,2*dt);
+npc.mesh.position.copy(npc.position);
+npc.mesh.rotation.y=Math.atan2(dir.x,dir.z);
+}
+}
+npc.needs.hunger=Math.max(0,npc.needs.hunger-dt*0.3);
+npc.needs.sleep=Math.max(0,npc.needs.sleep-dt*0.2);
+npc.needs.social=Math.max(0,npc.needs.social-dt*0.1);
+}
+}
+}
+
+class EconomySystem{
+constructor(game){this.game=game;this.timer=0;}
+init(){this.timer=0;}
+update(dt){
+this.timer+=dt;
+if(this.timer>=60){
+this.timer=0;
+this.monthlyTick();
+}
+}
+monthlyTick(){
+const p=this.game.player;
+if(!p)return;
+if(p.job){
+const job=JOBS.find(j=>j.title===p.job);
+if(job){
+const salary=Math.floor(job.salary*(1+p.skills.education*0.05));
+p.bankBalance+=salary;
+this.game.ui.notify(`Salário: +${this.game.ui.formatMoney(salary)}`);
+}
+}
+p.ownedBusinesses.forEach(b=>{p.bankBalance+=b.income;});
+if(p.loan>0){p.loan=Math.floor(p.loan*1.015);}
+const expenses=Math.floor(20000+p.ownedHouses.length*5000+p.ownedVehicles.length*3000);
+p.bankBalance=Math.max(0,p.bankBalance-expenses);
+p.age++;
+p.year++;
+if(p.age>70){this.die();}
+}
+die(){
+const p=this.game.player;
+this.game.ui.notify(`${p.name} viveu ${p.age} anos. Herança: ${this.game.ui.formatMoney(p.bankBalance)}`);
+this.game.ui.openModal('Fim de Vida',`
+<div class="item"><div><div class="item-name">${p.name}</div><div class="item-desc">${p.age} anos · ${p.familyClass}</div></div></div>
+<div class="item"><div><div class="item-name">Herança</div><div class="item-desc">${this.game.ui.formatMoney(p.bankBalance)}</div></div></div>
+<div class="item"><div><div class="item-name">Império</div><div class="item-desc">${p.ownedBusinesses.length} empresas · ${p.ownedHouses.length} casas · ${p.ownedVehicles.length} veículos</div></div></div>
+<button class="item-btn" onclick="location.reload()" style="width:100%;margin-top:16px;padding:14px">Novo Nascimento</button>
+`);
+}
+}
+
+class TimeSystem{
+constructor(game){this.game=game;}
+update(dt){
+const s=this.game.state;
+s.minute+=dt*s.timeScale*10;
+if(s.minute>=60){s.minute=0;s.hour++;}
+if(s.hour>=24){s.hour=0;s.day++;}
+const hour=s.hour+s.minute/60;
+const dayProgress=hour/24;
+const sunAngle=dayProgress*Math.PI*2-Math.PI/2;
+const g=this.game;
+const sunHeight=Math.sin(sunAngle);
+g.sun.position.set(Math.cos(sunAngle)*80,Math.max(5,sunHeight*100),30);
+g.sun.intensity=Math.max(0.1,sunHeight*2);
+if(sunHeight<0.2){
+g.sun.intensity=0.1;
+g.sun.color.setHex(0x445588);
+g.hemi.intensity=0.15;
+g.hemi.color.setHex(0x334466);
+}else if(sunHeight<0.5){
+g.sun.intensity=1;
+g.sun.color.setHex(0xff8844);
+g.hemi.intensity=0.4;
+g.hemi.color.setHex(0x88aaff);
+}else{
+g.sun.intensity=2;
+g.sun.color.setHex(0xffddaa);
+g.hemi.intensity=0.5;
+g.hemi.color.setHex(0x88aaff);
+}
+}
+}
+
+class WeatherSystem{
+constructor(game){this.game=game;this.timer=0;this.current='clear';}
+update(dt){
+this.timer+=dt;
+if(this.timer>30){
+this.timer=0;
+const r=Math.random();
+const rain=this.game.rainGroup;
+if(r<0.15){
+this.current='rain';
+rain.visible=true;
+this.game.ui.notify('🌧️ Começou a chover.');
+this.game.scene.fog.color.setHex(0x334455);
+this.game.scene.background.setHex(0x334455);
+}else if(r<0.25){
+this.current='fog';
+rain.visible=false;
+this.game.scene.fog.near=10;
+this.game.scene.fog.far=80;
+this.game.ui.notify('🌫️ Nevoeiro denso.');
+}else{
+this.current='clear';
+rain.visible=false;
+this.game.scene.fog.near=50;
+this.game.scene.fog.far=400;
+this.game.scene.fog.color.setHex(0x0a0e1a);
+this.game.scene.background.setHex(0x0a0e1a);
+}
+}
+if(this.game.rainGroup.visible){
+this.game.rainGroup.children.forEach(drop=>{
+drop.position.y+=drop.userData.vy;
+if(drop.position.y<0){drop.position.y=30;drop.position.x=(Math.random()-0.5)*100+this.game.camera.position.x;drop.position.z=(Math.random()-0.5)*100+this.game.camera.position.z;}
+});
+this.game.rainGroup.position.set(this.game.camera.position.x,0,this.game.camera.position.z);
+}
+}
+}
+
+class VehicleSystem{
+constructor(game){this.game=game;this.vehicles=[];}
+update(dt){
+const p=this.game.player;
+if(p&&p.ownedVehicles.length>0&&this.vehicles.length===0){
+const v=p.ownedVehicles[0];
+const geo=new THREE.BoxGeometry(2,1,4);
+const mat=new THREE.MeshStandardMaterial({color:0xf4b942,roughness:0.4,metalness:0.6});
+const mesh=new THREE.Mesh(geo,mat);
+mesh.position.copy(p.position);
+mesh.position.y=0.5;
+mesh.castShadow=true;
+this.game.scene.add(mesh);
+this.vehicleMesh=mesh;
+}
+if(this.vehicleMesh&&p){
+const targetPos=p.position.clone();
+targetPos.y=0.5;
+this.vehicleMesh.position.lerp(targetPos,0.05);
+const dir=new THREE.Vector3().subVectors(targetPos,this.vehicleMesh.position);
+if(dir.length()>0.5){this.vehicleMesh.rotation.y=Math.atan2(dir.x,dir.z);}
+}
+}
+}
+
+class AudioSystem{
+constructor(game){
+this.game=game;
+try{
+this.ctx=new (window.AudioContext||window.webkitAudioContext)();
+this.masterGain=this.ctx.createGain();
+this.masterGain.gain.value=0.3;
+this.masterGain.connect(this.ctx.destination);
+this.initAmbient();
+}catch(e){}
+}
+initAmbient(){
+const ctx=this.ctx;
+const osc=ctx.createOscillator();
+const gain=ctx.createGain();
+osc.type='sine';
+osc.frequency.value=110;
+gain.gain.value=0.05;
+osc.connect(gain);
+gain.connect(this.masterGain);
+osc.start();
+const osc2=ctx.createOscillator();
+const gain2=ctx.createGain();
+osc2.type='triangle';
+osc2.frequency.value=165;
+gain2.gain.value=0.03;
+osc2.connect(gain2);
+gain2.connect(this.masterGain);
+osc2.start();
+}
+playTone(freq,dur=0.2,type='sine'){
+if(!this.ctx)return;
+const osc=this.ctx.createOscillator();
+const gain=this.ctx.createGain();
+osc.type=type;
+osc.frequency.value=freq;
+gain.gain.setValueAtTime(0.2,this.ctx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001,this.ctx.currentTime+dur);
+osc.connect(gain);
+gain.connect(this.masterGain);
+osc.start();
+osc.stop(this.ctx.currentTime+dur);
+}
+}
+
+class MultiplayerSystem{
+constructor(game){this.game=game;this.online=false;this.ws=null;}
+update(dt){
+if(!this.online&&this.game.player&&this.game.player.age>0){
+if(!this.ws){
+try{
+this.ws=new WebSocket('wss://echo.websocket.org');
+this.ws.onopen=()=>{this.online=true;};
+this.ws.onerror=()=>{this.ws=null;};
+}catch(e){}
+}
+}
+}
+}
+
+let game=null;
+document.addEventListener('DOMContentLoaded',()=>{
+game=new Game();
+window.game=game;
+});
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('data:text/javascript,'+encodeURIComponent(`self.addEventListener('install',e=>{self.skipWaiting();});self.addEventListener('fetch',e=>{});`)).catch(()=>{});
+}
+</script>
+</body>
+</html>
+```
